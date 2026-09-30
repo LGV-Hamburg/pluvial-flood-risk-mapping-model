@@ -789,6 +789,102 @@ class TestExposurePipelineStatisticalUnitsJoin:
             process.exposure_pipeline(bad_body)
 
 
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "layer_name",
+    ["buildings", "streets", "flood_layers", "statistical_units", "buildings_local"],
+)
+def test_empty_geodata_fails_before_execution(
+    process: PluvialFloodRiskProcess, exec_body: dict, layer_name: str
+) -> None:
+    inputs = copy.deepcopy(exec_body["inputs"])
+    inputs[layer_name] = {"type": "FeatureCollection", "features": []}
+    with pytest.raises(ValueError, match=f"{layer_name}.*no features"):
+        process.late_validate(inputs)
+
+
+@pytest.mark.integration
+def test_regional_process_keeps_wgs84_downloads_with_local_target_crs(
+    process: PluvialFloodRiskProcess, exec_body: dict, monkeypatch
+) -> None:
+    body = copy.deepcopy(exec_body)
+    buildings = body["inputs"]["buildings"]
+    body["inputs"]["buildings"] = {
+        "href": "https://geodata.germanywestcentral.cloudapp.azure.com/buildings/items",
+        "type": "application/geo+json",
+    }
+    body["inputs"]["statistical_units"] = {
+        "type": "FeatureCollection",
+        "features": [{
+            "type": "Feature",
+            "geometry": _bbox(
+                _LON0 - 0.001, _LAT0 - 0.001, _LON0 + 0.002, _LAT0 + 0.002
+            ),
+            "properties": {"statistical_unit_id": 100, "residents": 500},
+        }],
+    }
+    body["inputs"]["target_crs"] = "EPSG:25832"
+    body["inputs"]["calculation_boundary"] = _bbox(
+        _LON0 - 0.001, _LAT0 - 0.001, _LON0 + 0.002, _LAT0 + 0.002
+    )
+    monkeypatch.setattr(
+        "pluvial_flood_risk.processes._pfr_base.fetch_references_cached",
+        lambda *args, **kwargs: {"buildings": buildings},
+    )
+
+    resolved = process.resolve_remote_inputs(body)
+    assert len(resolved["inputs"]["buildings_local"]["features"]) == 3
+    result = process.exposure_pipeline(resolved)
+    assert set(result[BUILDING_LIVING_AREA_M2]) == {1, 2, 3}
+
+
+@pytest.mark.integration
+def test_regional_process_reads_inline_data_in_target_crs(
+    process: PluvialFloodRiskProcess, exec_body: dict
+) -> None:
+    import geopandas as gpd
+    from shapely.geometry import mapping
+
+    def to_utm(fc: dict) -> dict:
+        gdf = gpd.GeoDataFrame.from_features(fc["features"], crs="EPSG:4326")
+        gdf = gdf.to_crs("EPSG:25832")
+        features = [
+            {
+                "type": "Feature",
+                "geometry": mapping(geom),
+                "properties": {
+                    k: v for k, v in row.items() if k != "geometry"
+                },
+            }
+            for geom, row in zip(gdf.geometry, gdf.to_dict("records"))
+        ]
+        return {"type": "FeatureCollection", "features": features}
+
+    body = copy.deepcopy(exec_body)
+    body["inputs"]["statistical_units"] = {
+        "type": "FeatureCollection",
+        "features": [{
+            "type": "Feature",
+            "geometry": _bbox(
+                _LON0 - 0.001, _LAT0 - 0.001, _LON0 + 0.002, _LAT0 + 0.002
+            ),
+            "properties": {"statistical_unit_id": 100, "residents": 500},
+        }],
+    }
+    baseline = process.exposure_pipeline(
+        {**body, "inputs": {**body["inputs"], "target_crs": "EPSG:25832"}}
+    )
+
+    body["inputs"]["buildings"] = to_utm(body["inputs"]["buildings"])
+    body["inputs"]["statistical_units"] = to_utm(body["inputs"]["statistical_units"])
+    body["inputs"]["target_crs"] = "EPSG:25832"
+    result = process.exposure_pipeline(body)
+
+    assert set(result[BUILDING_LIVING_AREA_M2]) == set(
+        baseline[BUILDING_LIVING_AREA_M2]
+    )
+
+
 # ---------------------------------------------------------------------------
 # 7. exposure_pipeline — spatial (centroid-within) join mode
 # ---------------------------------------------------------------------------
