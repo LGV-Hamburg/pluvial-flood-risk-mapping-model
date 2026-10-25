@@ -355,6 +355,7 @@ inputs:
     title: "Target CRS (optional)"
     description: >-
       CRS identifier for all spatial calculations. 
+      Must be a projected (metric) CRS; geographic CRSs are rejected. 
       Accepted forms include EPSG tokens (e.g. 'EPSG:25832'), 
       OGC CRS URIs, OGC URNs, and proj strings. 
       Required when inputs carry projected (metric) coordinates. 

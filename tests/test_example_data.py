@@ -188,6 +188,14 @@ def test_pipeline_params_accepts_target_crs_ogc_urn() -> None:
     assert params.target_crs == "urn:ogc:def:crs:EPSG::25832"
 
 
+@pytest.mark.parametrize(
+    "crs", ["EPSG:4326", "http://www.opengis.net/def/crs/OGC/1.3/CRS84"]
+)
+def test_pipeline_params_rejects_geographic_target_crs(crs: str) -> None:
+    with pytest.raises(ValueError, match="projected"):
+        PipelineParams(target_crs=crs)
+
+
 # ---------------------------------------------------------------------------
 # 1. Vulnerability pipeline tests
 # ---------------------------------------------------------------------------
