@@ -373,11 +373,15 @@ class PipelineParams(BaseModel):
         if not value.strip():
             raise ValueError("target_crs must not be an empty string")
         try:
-            CRS.from_user_input(value)
+            crs = CRS.from_user_input(value)
         except Exception as exc:
             raise ValueError(
                 f"Invalid target_crs identifier: {value!r}"
             ) from exc
+        if not crs.is_projected:
+            raise ValueError(
+                f"target_crs must be a projected (metric) CRS, got {value!r}"
+            )
         return value
 
 
