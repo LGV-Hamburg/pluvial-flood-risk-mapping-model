@@ -30,6 +30,23 @@ def serialize_output_value(value, decimal_precision: int | None):
     return scalar
 
 
+def round_feature_properties(
+    feature_collection: dict,
+    columns: list[str],
+    decimal_precision: int | None,
+) -> None:
+    """Round selected output properties in an already serialized collection."""
+    if decimal_precision is None:
+        return
+    for feature in feature_collection["features"]:
+        properties = feature.get("properties", {})
+        for column in columns:
+            if column in properties:
+                properties[column] = serialize_output_value(
+                    properties[column], decimal_precision
+                )
+
+
 def build_enriched_features(
     source_features: list[dict],
     classified: ClassificationResult,

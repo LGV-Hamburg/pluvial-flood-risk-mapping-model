@@ -521,6 +521,7 @@ class TestMergeResultsIntegration:
             "include_input_building_properties": True,
             "decimal_precision": 2,
         }
+        body["inputs"]["healpix_params"] = {"depth": 5, "min_buildings": 1}
         body["inputs"]["buildings"]["features"][0]["properties"]["Shape_Area"] = 123.456
         body["inputs"]["buildings"]["features"][0]["properties"]["Shape_Length"] = (
             78.901
@@ -577,6 +578,15 @@ class TestMergeResultsIntegration:
 
     def test_rounds_classification_breaks(self, merged_result_with_input_props) -> None:
         for value in merged_result_with_input_props.classification_breaks_ma:
+            assert value == round(value, 2)
+
+    def test_rounds_spatial_output_values(self, merged_result_with_input_props) -> None:
+        for feature in merged_result_with_input_props.voronoi_diagram["features"]:
+            value = feature["properties"][SENSITIVITY_INDEX]
+            assert value == round(value, 2)
+
+        for feature in merged_result_with_input_props.healpix_aggregation["features"]:
+            value = feature["properties"][PLUVIAL_FLOOD_RISK_WELL_BEING]
             assert value == round(value, 2)
 
     def test_step_5_wb_depends_on_steps_1_2_4(self, merged_result) -> None:
