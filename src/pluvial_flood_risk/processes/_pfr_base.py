@@ -67,7 +67,11 @@ from ..models.inputs import (
     StreetProperties,
     StreetsFeatureCollection,
 )
-from ..serialization import build_enriched_features, serialize_output_value
+from ..serialization import (
+    build_enriched_features,
+    round_feature_properties,
+    serialize_output_value,
+)
 from ..settings import settings
 from ..spatial_utils import (
     convert_geojson_to_gdf,
@@ -186,6 +190,7 @@ def finalize_risk_outputs(
         if want_risk_buildings else None
     )
 
+    decimal_prec = input.output_settings.decimal_precision
     voronoi_diagram_fc = None
     blds_metric = None
     if want_voronoi and source_buildings_gdf is not None:
@@ -196,6 +201,7 @@ def finalize_risk_outputs(
         )
         output_crs = input.target_crs or source_crs
         voronoi_diagram_fc = json.loads(thiessen_gdf.to_crs(output_crs).to_json())
+        round_feature_properties(voronoi_diagram_fc, output_columns, decimal_prec)
 
     healpix_fc = None
     if want_healpix and source_buildings_gdf is not None:
@@ -214,8 +220,9 @@ def finalize_risk_outputs(
             min_buildings=input.healpix_params.min_buildings,
         )
         healpix_fc = json.loads(healpix_gdf.to_json())
+        numeric_columns = list(healpix_gdf.select_dtypes(include="number").columns)
+        round_feature_properties(healpix_fc, numeric_columns, decimal_prec)
 
-    decimal_prec = input.output_settings.decimal_precision
     classification_breaks_wb = (
         [
             cast(float, serialize_output_value(v, decimal_prec))
