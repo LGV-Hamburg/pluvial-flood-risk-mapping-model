@@ -775,8 +775,11 @@ class TestComputeMobilityFloodFractions:
     def test_invalid_zone3_smaller_than_zone2_raises(
         self, building_gdf, street_gdf, flood_gdf_full
     ) -> None:
-        bad_params = HazardParams(buffer_zone2_m=30.0, buffer_zone3_m=15.0)
-        with pytest.raises(ValueError, match="buffer_zone3_m"):
+        bad_params = HazardParams(
+            buffer_mobility_street_inner_ring_m=30.0,
+            buffer_mobility_street_outer_ring_m=15.0,
+        )
+        with pytest.raises(ValueError, match="buffer_mobility_street_outer_ring_m"):
             compute_mobility_flood_fractions(
                 building_gdf, street_gdf, flood_gdf_full, bad_params
             )

@@ -81,7 +81,7 @@ class GlobalStats:
     svi_mean : float
         City-wide mean of ``social_vulnerability_index`` (after Step 1.3).
         Used as the threshold floor in the Step 1.4 flood susceptibility
-        transform: ``SV_PF = (SV + threshold_fraction * svi_mean) ** exponent``.
+        transform: ``SV_PF = (SV + added_vulnerability_threshold * svi_mean) ** exponent``.
     """
 
     sensitivity: TopsisStats

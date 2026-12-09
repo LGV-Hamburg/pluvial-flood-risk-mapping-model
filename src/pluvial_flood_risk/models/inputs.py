@@ -103,12 +103,12 @@ class VulnerabilityParams(BaseModel):
             "Accounts for heterogeneity of indicator values per building."
         ),
     )
-    threshold_fraction: float = Field(
+    added_vulnerability_threshold: float = Field(
         default=0.25,
         ge=0.0,
         description=(
             "Fraction of mean(SVI) added as a floor before the power transform "
-            "(Eq. 7): SV_PF = (SV + threshold_fraction * mean(SV))^exponent. "
+            "(Eq. 7): SV_PF = (SV + added_vulnerability_threshold * mean(SV))^exponent. "
             "Prevents zero-risk when SVI = 0."
         ),
     )
@@ -130,7 +130,7 @@ class VulnerabilityParams(BaseModel):
 class HazardParams(BaseModel):
     """Spatial and statistical parameters for the hazard calculations (Steps 3-4)."""
 
-    buffer_building_m: float = Field(
+    buffer_well_being_at_building_m: float = Field(
         default=2.0,
         gt=0.0,
         description=(
@@ -138,21 +138,21 @@ class HazardParams(BaseModel):
             "for the well-being hazard (Step 4.1)."
         ),
     )
-    buffer_zone1_m: float = Field(
+    buffer_mobility_around_building_m: float = Field(
         default=5.0,
         gt=0.0,
         description=(
             "Inner buffer radius [m] around building for mobility hazard (Step 3.1)."
         ),
     )
-    buffer_zone2_m: float = Field(
+    buffer_mobility_street_inner_ring_m: float = Field(
         default=15.0,
         gt=0.0,
         description=(
             "Street buffer radius [m] for the near-access zone (Step 3.1)."
         ),
     )
-    buffer_zone3_m: float = Field(
+    buffer_mobility_street_outer_ring_m: float = Field(
         default=30.0,
         gt=0.0,
         description=(
@@ -175,7 +175,7 @@ class HazardParams(BaseModel):
             "(Eq. 11). μ is fixed at 0 in the paper."
         ),
     )
-    ma_flood_level_cm: int = Field(
+    mobility_flood_level_cm: int = Field(
         default=30,
         ge=20,
         le=100,
@@ -238,13 +238,13 @@ class SmoothingParams(BaseModel):
         ),
     )
     iterations: int = Field(
-        default=1,
+        default=3,
         ge=0,
         le=20,
         description="Number of smoothing passes to apply when enabled.",
     )
     max_distance_m: float = Field(
-        default=100.0,
+        default=150.0,
         gt=0.0,
         description=(
             "Maximum distance [m] between Delaunay-triangulation neighbours "

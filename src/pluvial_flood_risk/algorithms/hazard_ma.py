@@ -102,11 +102,11 @@ def compute_mobility_flood_fractions(
     The function follows the v2 reference algorithm exactly:
 
     1. Zone 1 (direct access, 5 m buffer, no street clip):
-       Buffer building footprints outward by ``buffer_zone1_m``, erase the
+       Buffer building footprints outward by ``buffer_mobility_around_building_m``, erase the
        building itself, then tabulate the intersection with the flood layer.
 
     2. Zone 2 (inner street zone, 0–15 m from building):
-       Buffer by ``buffer_zone2_m``, erase buildings → clip to streets →
+       Buffer by ``buffer_mobility_street_inner_ring_m``, erase buildings → clip to streets →
        tabulate intersection with flood layer.
 
     3. Zone 3 (outer street ring, 15–(15+ring_width) m from building):
@@ -330,11 +330,11 @@ def compute_mobility_flood_fractions(
     # ------------------------------------------------------------------
     logger.info(
         "MA step 3.1 zone1: buffer=%.1fm, %d buildings",
-        params.buffer_zone1_m,
+        params.buffer_mobility_around_building_m,
         len(bld),
     )
     _t_z1 = time.perf_counter()
-    _b5_arr = shapely.buffer(_bld_arr, params.buffer_zone1_m)
+    _b5_arr = shapely.buffer(_bld_arr, params.buffer_mobility_around_building_m)
     bu5 = _erase_bld(_b5_arr, "zone1")
     tab5 = _tabulate(bu5)
     logger.info("MA step 3.1 zone1: done in %.2fs", time.perf_counter() - _t_z1)
@@ -344,11 +344,11 @@ def compute_mobility_flood_fractions(
     # ------------------------------------------------------------------
     logger.info(
         "MA step 3.1 zone2: buffer=%.1fm, %d streets",
-        params.buffer_zone2_m,
+        params.buffer_mobility_street_inner_ring_m,
         len(streets_poly),
     )
     _t_z2 = time.perf_counter()
-    _b15_arr = shapely.buffer(_bld_arr, params.buffer_zone2_m)
+    _b15_arr = shapely.buffer(_bld_arr, params.buffer_mobility_street_inner_ring_m)
     bu15 = _erase_bld(_b15_arr, "zone2")
     # Clip to street polygons
     bus15 = gpd.overlay(streets_poly, bu15, how="intersection", keep_geom_type=False)
@@ -358,16 +358,22 @@ def compute_mobility_flood_fractions(
     # ------------------------------------------------------------------
     # Zone 3 — outer street ring (B15 → B15+ring_width)
     # ------------------------------------------------------------------
-    ring_width = params.buffer_zone3_m - params.buffer_zone2_m
+    ring_width = (
+        params.buffer_mobility_street_outer_ring_m
+        - params.buffer_mobility_street_inner_ring_m
+    )
     if ring_width <= 0.0:
         raise ValueError(
-            f"buffer_zone3_m ({params.buffer_zone3_m}) must be greater than "
-            f"buffer_zone2_m ({params.buffer_zone2_m}) to form a valid outer ring."
+            f"buffer_mobility_street_outer_ring_m "
+            f"({params.buffer_mobility_street_outer_ring_m}) must be greater than "
+            f"buffer_mobility_street_inner_ring_m "
+            f"({params.buffer_mobility_street_inner_ring_m}) "
+            "to form a valid outer ring."
         )
     logger.info(
         "MA step 3.1 zone3: ring %.1fm–%.1fm, %d streets",
-        params.buffer_zone2_m,
-        params.buffer_zone3_m,
+        params.buffer_mobility_street_inner_ring_m,
+        params.buffer_mobility_street_outer_ring_m,
         len(streets_poly),
     )
     _t_z3 = time.perf_counter()

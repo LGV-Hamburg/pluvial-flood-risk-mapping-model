@@ -55,12 +55,12 @@ generate_payload() {
                 statistical_units: $statistical_units[0],
                 target_crs: "http://www.opengis.net/def/crs/EPSG/0/25832",
                 hazard_parameters: {
-                    buffer_building_m: 2.1,
-                    buffer_zone1_m: 5,
-                    buffer_zone2_m: 15,
-                    buffer_zone3_m: 30,
+                    buffer_well_being_at_building_m: 2.1,
+                    buffer_mobility_around_building_m: 5,
+                    buffer_mobility_street_inner_ring_m: 15,
+                    buffer_mobility_street_outer_ring_m: 30,
                     lognormal_shape: 0.25,
-                    ma_flood_level_cm: 30,
+                    mobility_flood_level_cm: 30,
                     min_street_flood_area_m2: 4
                 },
                 output_settings: {
