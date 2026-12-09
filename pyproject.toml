@@ -85,7 +85,7 @@ select = ["E", "F", "I"]
 
 [tool.poetry]
 name = "pluvial-flood-risk"
-version = "0.13.4"
+version = "0.14.0"
 description = "flood risk mapping"
 authors = ["Stefan Schuhart <stefan.schuhart@gv.hamburg.de>"]
 readme = "README.md"
