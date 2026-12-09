@@ -166,6 +166,7 @@ class PluvialFloodRiskProcess(BasePfRProcess, BaseScatterProcess):
 
         # Check if vulnerability indicators need to be joined from stat units
         vulnerability_cols = [
+            RESIDENTS_IN_STATISTICAL_UNIT,
             CHILDREN_UNDER_10,
             ELDERLY_SINGLES_OVER_65,
             SOCIAL_WELFARE_RECIPIENTS,

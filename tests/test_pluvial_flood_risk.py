@@ -22,6 +22,7 @@ from pluvial_flood_risk.models.field_names import (
     COPING_CAPACITY_INDEX,
     ELDERLY_SINGLES_OVER_65,
     NO_HIGHSCHOOL_DIPLOMA,
+    RESIDENTS_IN_STATISTICAL_UNIT,
     SENSITIVITY_INDEX,
     SOCIAL_VULNERABILITY_FLOOD_POTENTIAL,
     SOCIAL_VULNERABILITY_INDEX,
@@ -136,6 +137,7 @@ def sample_df() -> pd.DataFrame:
             ELDERLY_SINGLES_OVER_65: [0.0, 1.0, 2.0, 4.0],
             SOCIAL_WELFARE_RECIPIENTS: [1.0, 0.0, 3.0, 2.0],
             NO_HIGHSCHOOL_DIPLOMA: [0.0, 1.0, 1.0, 2.0],
+            RESIDENTS_IN_STATISTICAL_UNIT: [10, 20, 10, 40],
         }
     )
 
@@ -172,6 +174,45 @@ class TestComputeSensitivity:
     ) -> None:
         result = compute_sensitivity(sample_df, default_params)
         assert result.dropna().between(0.0, 2.0).all()
+
+    def test_uses_shares_of_population(
+        self, sample_df: pd.DataFrame, default_params: VulnerabilityParams
+    ) -> None:
+        """Scaling counts and population by the same factor keeps the score."""
+        scaled = sample_df.copy()
+        scaled.loc[3, [CHILDREN_UNDER_10, ELDERLY_SINGLES_OVER_65,
+                       RESIDENTS_IN_STATISTICAL_UNIT]] *= 5
+        pd.testing.assert_series_equal(
+            compute_sensitivity(scaled, default_params),
+            compute_sensitivity(sample_df, default_params),
+        )
+
+    def test_zero_population_yields_nan(
+        self, sample_df: pd.DataFrame, default_params: VulnerabilityParams
+    ) -> None:
+        df = sample_df.copy()
+        df.loc[2, RESIDENTS_IN_STATISTICAL_UNIT] = 0
+        df.loc[2, [CHILDREN_UNDER_10, ELDERLY_SINGLES_OVER_65]] = 0.0
+        result = compute_sensitivity(df, default_params)
+        assert math.isnan(result.iloc[2])
+        assert not result.drop(index=2).isna().any()
+
+    def test_count_above_population_raises(
+        self, sample_df: pd.DataFrame, default_params: VulnerabilityParams
+    ) -> None:
+        df = sample_df.copy()
+        df.loc[1, CHILDREN_UNDER_10] = 21.0
+        with pytest.raises(ValueError, match="exceed"):
+            compute_sensitivity(df, default_params)
+
+    def test_missing_population_raises(
+        self, sample_df: pd.DataFrame, default_params: VulnerabilityParams
+    ) -> None:
+        with pytest.raises(ValueError, match=RESIDENTS_IN_STATISTICAL_UNIT):
+            compute_sensitivity(
+                sample_df.drop(columns=RESIDENTS_IN_STATISTICAL_UNIT),
+                default_params,
+            )
 
 
 class TestComputeCopingCapacity:
@@ -326,6 +367,7 @@ class TestRunVulnerabilityPipeline:
                 ELDERLY_SINGLES_OVER_65: raw["ES"].astype(float),
                 SOCIAL_WELFARE_RECIPIENTS: raw["WR"].astype(float),
                 NO_HIGHSCHOOL_DIPLOMA: raw["EDQ"].astype(float),
+                RESIDENTS_IN_STATISTICAL_UNIT: raw["Residents"].astype(float),
             }
         )
         result = run_vulnerability_pipeline(df, VulnerabilityParams())
