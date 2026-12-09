@@ -265,13 +265,13 @@ class TestProcessRegistration:
         from fastprocesses.processes.process_registry import get_process_registry
 
         registry = get_process_registry()
-        assert "pluvial_flood_risk" in registry.get_process_ids()
+        assert "pluvial-flood-risk-regional" in registry.get_process_ids()
 
     def test_process_description_accessible(
         self, process: PluvialFloodRiskProcess
     ) -> None:
         desc = process.process_description
-        assert desc.id == "pluvial_flood_risk"
+        assert desc.id == "pluvial-flood-risk-regional"
         assert desc.version == "1.0.0"
         assert "buildings" in desc.inputs
         assert "risk_buildings" in desc.outputs

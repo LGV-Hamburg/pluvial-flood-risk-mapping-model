@@ -371,7 +371,7 @@ class PluvialFloodRiskCitywide(BasePfRProcess, BaseParallelProcess):
             blds_gdf[HAZARD_WELL_BEING] = hazard_wb_result[HAZARD_WELL_BEING]
 
             # Hazard MA
-            ma_level = hazard_params.ma_flood_level_cm
+            ma_level = hazard_params.mobility_flood_level_cm
             ma_flood = (
                 flood_gdf[flood_gdf["level_cm"] == ma_level]
                 if "level_cm" in flood_gdf.columns

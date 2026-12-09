@@ -122,6 +122,9 @@ def smooth_risk_values(
         return risk_df
 
     common_ids = risk_df.index.intersection(buildings_metric_gdf.index)
+    # Null/empty geometries have NaN centroids, which Delaunay rejects.
+    geoms = buildings_metric_gdf.loc[common_ids].geometry
+    common_ids = common_ids[(~(geoms.isna() | geoms.is_empty)).to_numpy()]
     if len(common_ids) < 3:
         logger.warning(
             "smooth_risk_values: fewer than 3 buildings with matching "

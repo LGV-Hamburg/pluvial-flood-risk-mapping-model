@@ -659,7 +659,7 @@ class TestHazardMASpatial:
             bid for bid in buildings_gdf.index
             if flood_30_gdf.distance(
                 buildings_gdf.loc[bid, "geometry"]
-            ).min() > params.buffer_zone3_m
+            ).min() > params.buffer_mobility_street_outer_ring_m
         ]
         if not beyond_zone3:
             pytest.skip(

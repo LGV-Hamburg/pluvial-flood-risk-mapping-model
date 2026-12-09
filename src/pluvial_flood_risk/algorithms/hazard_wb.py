@@ -106,7 +106,7 @@ def compute_wb_flood_fractions(
     For each unique ``level_cm`` value found in *flood_layers* the function:
 
     1. Filters flood features to that depth class.
-    2. Buffers each building outward by ``buffer_building_m`` (default 2 m).
+    2. Buffers each building outward by ``buffer_well_being_at_building_m`` (default 2 m).
     3. Erases the building footprint from the buffer (OUTSIDE_ONLY equivalent).
     4. Tabultes the intersection with the filtered flood features:
        flooded area and fraction per building.
@@ -178,7 +178,7 @@ def compute_wb_flood_fractions(
     # (All depth classes use the same buffer geometry — compute once.)
     # ------------------------------------------------------------------
     bu2 = bld[[building_id_col, "geometry"]].copy()
-    bu2["geometry"] = bu2.geometry.buffer(params.buffer_building_m)
+    bu2["geometry"] = bu2.geometry.buffer(params.buffer_well_being_at_building_m)
 
     # Erase building footprints using STRtree-local erase (avoids city-wide
     # unary_union which is slow when buildings overlap).
@@ -195,7 +195,7 @@ def compute_wb_flood_fractions(
         )
     else:
         logger.debug("WB buildings: 0 overlapping pairs")
-    _b2_arr = shapely.buffer(_bld_arr, params.buffer_building_m)
+    _b2_arr = shapely.buffer(_bld_arr, params.buffer_well_being_at_building_m)
     _zone_idx, _hit_idx = _bld_strtree.query(_b2_arr, predicate="intersects")
     _bu2_arr = _b2_arr.copy()
     for _zi in np.unique(_zone_idx):

@@ -374,7 +374,7 @@ class PluvialFloodRiskProcess(BasePfRProcess, BaseScatterProcess):
         """Steps 3.1-3.2: Concentric buffer flood intersection + log-normal CDF → HMA.
 
         Reads buildings, streets, and the combined flood_layers input.  Filters
-        flood features to those matching ``hazard_params.ma_flood_level_cm``
+        flood features to those matching ``hazard_params.mobility_flood_level_cm``
         (default 30 cm), then calls ``run_hazard_ma_pipeline``.
 
         Returns:
@@ -418,7 +418,7 @@ class PluvialFloodRiskProcess(BasePfRProcess, BaseScatterProcess):
         )
 
         # Filter flood features to the configured MA depth class.
-        ma_level = input.hazard_parameters.ma_flood_level_cm
+        ma_level = input.hazard_parameters.mobility_flood_level_cm
         ma_features = [
             f
             for f in input.flood_layers["features"]
