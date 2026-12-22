@@ -191,13 +191,14 @@ def exec_body() -> dict:
                 "features": [
                     {
                         "type": "Feature",
-                        "geometry": {
-                            "type": "LineString",
-                            "coordinates": [
-                                [_LON0 - 0.0002, _LAT0 + 0.00008],
-                                [_LON0 + 0.0012, _LAT0 + 0.00008],
-                            ],
-                        },
+                        # Street area (the input model accepts polygons only),
+                        # about 9 m wide, just south of the buildings.
+                        "geometry": _bbox(
+                            _LON0 - 0.0002,
+                            _LAT0 - 0.00012,
+                            _LON0 + 0.0012,
+                            _LAT0 - 0.00004,
+                        ),
                         "properties": {},
                     }
                 ],
@@ -502,13 +503,17 @@ class TestMergeResultsIntegration:
         process: PluvialFloodRiskProcess,
         exec_body: dict,
     ):
+        # Unrounded outputs, so the Step 5 checks compare the calculation,
+        # not rounded values.
+        body = copy.deepcopy(exec_body)
+        body["inputs"]["output_settings"] = {"decimal_precision": None}
         results = {
-            "vulnerability_pipeline": process.vulnerability_pipeline(exec_body),
-            "exposure_pipeline": process.exposure_pipeline(exec_body),
-            "hazard_wb_pipeline": process.hazard_wb_pipeline(exec_body),
-            "hazard_ma_pipeline": process.hazard_ma_pipeline(exec_body),
+            "vulnerability_pipeline": process.vulnerability_pipeline(body),
+            "exposure_pipeline": process.exposure_pipeline(body),
+            "hazard_wb_pipeline": process.hazard_wb_pipeline(body),
+            "hazard_ma_pipeline": process.hazard_ma_pipeline(body),
         }
-        return process.merge_results(results, exec_body)
+        return process.merge_results(results, body)
 
     @pytest.fixture(scope="class")
     def merged_result_with_input_props(
