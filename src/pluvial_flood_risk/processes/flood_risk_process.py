@@ -30,7 +30,7 @@ from ..algorithms.exposure import run_exposure_pipeline
 from ..algorithms.hazard_ma import run_hazard_ma_pipeline
 from ..algorithms.hazard_wb import run_hazard_wb_pipeline
 from ..algorithms.risk import run_risk_pipeline
-from ..algorithms.vulnerability import run_vulnerability_pipeline
+from ..algorithms.vulnerability import run_vulnerability
 from ..models.field_names import (
     BUILDING_FOOTPRINT_AREA_M2,
     BUILDING_LIVING_AREA_M2,
@@ -180,7 +180,8 @@ class PluvialFloodRiskProcess(BasePfRProcess, BaseScatterProcess):
             col not in sample_props for col in vulnerability_cols
         )
 
-        if indicators_missing and input.statistical_units is not None:
+        joined_from_units = indicators_missing and input.statistical_units is not None
+        if joined_from_units:
             # Parse as GeoDataFrame to do the spatial/attribute join
             gdf = convert_geojson_to_gdf(buildings_features, input.target_crs)
             gdf_metric = project_crs_to_metric(gdf, input.target_crs)
@@ -203,7 +204,9 @@ class PluvialFloodRiskProcess(BasePfRProcess, BaseScatterProcess):
 
         logger.info("vulnerability_pipeline: %d buildings", len(df))
         _t_vuln = time.perf_counter()
-        result_df = run_vulnerability_pipeline(df, input.vulnerability_parameters)
+        result_df = run_vulnerability(
+            df, input.vulnerability_parameters, joined_from_units=joined_from_units
+        )
         logger.info(
             "vulnerability_pipeline: done in %.2fs",
             time.perf_counter() - _t_vuln,

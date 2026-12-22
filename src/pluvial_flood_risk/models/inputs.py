@@ -7,6 +7,8 @@ the paper.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from geojson_pydantic import Feature, FeatureCollection
 from geojson_pydantic.geometries import GeometryCollection, MultiPolygon, Polygon
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -118,6 +120,17 @@ class VulnerabilityParams(BaseModel):
         description=(
             "Power applied in the flood sensitivity transform (Eq. 7). "
             "Higher values amplify differences between low and high SVI buildings."
+        ),
+    )
+
+    vulnerability_level: Literal["building", "statistical_unit"] = Field(
+        default="building",
+        description=(
+            "Level at which TOPSIS and the SV_PF mean are calculated. "
+            "'building': over the buildings, for social data available per "
+            "building. 'statistical_unit': over the statistical units, with the "
+            "results joined to the buildings by statistical_unit_id, for social "
+            "data available only per statistical unit."
         ),
     )
 

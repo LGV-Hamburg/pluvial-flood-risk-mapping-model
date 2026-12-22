@@ -40,7 +40,7 @@ from ..algorithms.exposure import run_exposure_pipeline
 from ..algorithms.hazard_ma import run_hazard_ma_pipeline
 from ..algorithms.hazard_wb import run_hazard_wb_pipeline
 from ..algorithms.risk import run_risk_pipeline
-from ..algorithms.vulnerability import run_vulnerability_pipeline
+from ..algorithms.vulnerability import report_unit_coverage, run_vulnerability
 from ..models.field_names import (
     BUILDING_FOOTPRINT_AREA_M2,
     BUILDING_TYPE,
@@ -221,6 +221,8 @@ class PluvialFloodRiskCitywide(BasePfRProcess, BaseParallelProcess):
                     "'residents_in_statistical_unit' or 'statistical_unit_id'."
                 )
             blds_metric = join_statistical_unit_attributes(blds_metric, stat_gdf)
+        if stat_gdf is not None:
+            report_unit_coverage(blds_metric, stat_gdf)
 
         # 3. Compute living_area_m2_statistical_unit city-wide (used by exposure)
         if LIVING_AREA_M2_STATISTICAL_UNIT not in blds_metric.columns:
@@ -232,12 +234,13 @@ class PluvialFloodRiskCitywide(BasePfRProcess, BaseParallelProcess):
                 living_area.groupby(blds_metric[STATISTICAL_UNIT_ID]).transform("sum")
             )
 
-        # 4. Global vulnerability pipeline (TOPSIS over all city buildings)
+        # 4. Global vulnerability pipeline (over buildings or statistical units,
+        #    see vulnerability_level)
         if "id" in blds_metric.columns:
             blds_metric = blds_metric.set_index("id")
         # Kept distinct from blds_metric to avoid overwriting the input dataset.
-        blds_scored = run_vulnerability_pipeline(
-            blds_metric, inp.vulnerability_parameters
+        blds_scored = run_vulnerability(
+            blds_metric, inp.vulnerability_parameters, joined_from_units=needs_join
         )
         logger.info(
             "split_inputs: global vulnerability done in %.1fs, %d buildings",

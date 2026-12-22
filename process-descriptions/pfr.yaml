@@ -236,6 +236,16 @@ inputs:
           maximum: 4.0
           description: >-
             Power applied in the flood sensitivity transform (Eq. 7).
+        vulnerability_level:
+          type: string
+          enum: ["building", "statistical_unit"]
+          default: building
+          description: >-
+            Level at which TOPSIS and the SV_PF mean are calculated. "building":
+            over the buildings, for social data available per building.
+            "statistical_unit": over the statistical units, with the results
+            joined to the buildings by statistical_unit_id, for social data
+            available only per statistical unit.
     minOccurs: 0
     maxOccurs: 1
   hazard_parameters:
