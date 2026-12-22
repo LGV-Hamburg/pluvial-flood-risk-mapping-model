@@ -270,11 +270,13 @@ class OutputParams(BaseModel):
         ),
     )
     decimal_precision: int | None = Field(
-        default=4,
+        default=None,
         ge=0,
         description=(
             "Number of decimal places used for serialized floating-point output "
-            "values. Set to null to disable rounding."
+            "values. Default null: no rounding. Hazard and risk values span many "
+            "orders of magnitude, so a fixed number of decimal places writes small "
+            "values as 0; set a value only if that is acceptable."
         ),
     )
     # (HEALPix parameters moved to a dedicated `HealpixParams` model)

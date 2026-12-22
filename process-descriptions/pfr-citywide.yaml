@@ -401,7 +401,7 @@ inputs:
             - type: integer
               minimum: 0
             - type: null
-          default: 4
+          default: null
           description: >-
             Number of decimal places for floating-point outputs. null disables
             rounding.
